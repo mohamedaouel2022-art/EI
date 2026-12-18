@@ -14,11 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 head, lang_col = st.columns([5, 1], vertical_alignment="center")
 with head:
     st.title(t("trade_title"))
-    st.caption(
-        "Trade flows, economic indicators and policy events"
-        if lang() == "en"
-        else "Flux commerciaux, indicateurs économiques et événements de politique commerciale"
-    )
+    st.caption("Trade flows, economic indicators and policy events" if lang() == "en" else
+               "Flux commerciaux, indicateurs économiques et événements de politique commerciale")
 with lang_col:
     selected_lang = st.segmented_control(
         "Language / Langue",
@@ -43,17 +40,12 @@ def load_trade() -> dict:
 EXPLORER = ROOT / "assets" / "trade" / "index.html"
 
 
-@st.cache_data
-def load_explorer_html() -> str:
-    return EXPLORER.read_text(encoding="utf-8")
-
-
 def show_explorer(height: int = 820) -> None:
     """Embed the bundled trade map without making the rest of the app fail."""
     import streamlit.components.v1 as components
 
     try:
-        html = load_explorer_html()
+        html = EXPLORER.read_text(encoding="utf-8")
     except OSError as exc:
         st.error("The interactive trade map could not be loaded.")
         st.caption(f"Expected file: {EXPLORER}")
@@ -73,8 +65,7 @@ explorer, analytics, sanctions = st.tabs([t("tab_map"), t("tab_data"), t("tab_sa
 
 with explorer:
     st.caption(t("map_caption"))
-    st.info("Test carte désactivée")
-    # show_explorer()
+    show_explorer()
 
 with analytics:
     data = load_trade()
@@ -113,12 +104,8 @@ with analytics:
         st.plotly_chart(
             style(
                 px.line(
-                    frame,
-                    x=t("year"),
-                    y=ind_label,
-                    color=t("country"),
-                    line_dash=t("country"),
-                    color_discrete_sequence=NEUTRAL_SEQ,
+                    frame, x=t("year"), y=ind_label, color=t("country"),
+                    line_dash=t("country"), color_discrete_sequence=NEUTRAL_SEQ,
                 ),
                 legend=True,
             ),
@@ -131,21 +118,10 @@ with analytics:
 
     st.subheader(t("top_partners"), anchor=False)
     p1, p2, p3 = st.columns(3)
-    focus = p1.selectbox(
-        t("country"),
-        ids,
-        index=ids.index("USA") if "USA" in ids else 0,
-        format_func=lambda i: names[i],
-        key="partner_country",
-    )
+    focus = p1.selectbox(t("country"), ids, index=ids.index("USA") if "USA" in ids else 0,
+                         format_func=lambda i: names[i], key="partner_country")
     year = p2.select_slider(t("year"), options=years, value=years[-1])
-    direction = p3.radio(
-        t("direction"),
-        ["dir_x", "dir_m"],
-        format_func=t,
-        horizontal=True,
-        key="trade_dir",
-    )
+    direction = p3.radio(t("direction"), ["dir_x", "dir_m"], format_func=t, horizontal=True, key="trade_dir")
     yi = years.index(year)
 
     rows = []
@@ -161,15 +137,7 @@ with analytics:
     if rows:
         top = pd.DataFrame(rows).nlargest(10, "US$ bn").sort_values("US$ bn")
         st.plotly_chart(
-            style(
-                px.bar(
-                    top,
-                    x="US$ bn",
-                    y=t("partner"),
-                    orientation="h",
-                    color_discrete_sequence=[BAR],
-                )
-            ),
+            style(px.bar(top, x="US$ bn", y=t("partner"), orientation="h", color_discrete_sequence=[BAR])),
             width="stretch",
         )
         st.caption(t("bilateral"))
@@ -192,10 +160,7 @@ with sanctions:
     st.caption(t("sanc_intro"))
     kinds = {"tariff": "ev_tariff", "sanctions": "ev_sanctions"}
     chosen_kinds = st.multiselect(
-        t("ev_type"),
-        list(kinds),
-        default=list(kinds),
-        format_func=lambda k: t(kinds[k]),
+        t("ev_type"), list(kinds), default=list(kinds), format_func=lambda k: t(kinds[k]),
         key="sanc_kinds",
     )
     events = sorted(
